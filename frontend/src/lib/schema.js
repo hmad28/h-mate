@@ -13,14 +13,30 @@ import {
 // ===== USERS TABLE =====
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
   username: varchar("username", { length: 50 }).notNull().unique(),
-  password: varchar("password", { length: 255 }).notNull(),
-  age: integer("age").notNull(), // BARU: umur user untuk AI analysis
+  password: varchar("password", { length: 255 }),
+  age: integer("age"),
+  authProvider: varchar("auth_provider", { length: 30 }).default("password").notNull(),
+  googleId: varchar("google_id", { length: 255 }).unique(),
+  avatarUrl: text("avatar_url"),
+  emailVerifiedAt: timestamp("email_verified_at"),
   isAdmin: boolean("is_admin").default(false).notNull(),
   onboardingCompleted: boolean("onboarding_completed").default(false).notNull(),
   onboardingCompletedAt: timestamp("onboarding_completed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// ===== EMAIL VERIFICATION TOKENS TABLE =====
+export const emailVerificationTokens = pgTable("email_verification_tokens", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: varchar("token_hash", { length: 255 }).notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 // ===== CONVERSATIONS TABLE =====
@@ -138,4 +154,54 @@ export const roadmapConsultations = pgTable("roadmap_consultations", {
   role: varchar("role", { length: 20 }).notNull(), // 'user' | 'assistant'
   message: text("message").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// ===== GAMIFICATION PROFILES TABLE =====
+export const gamificationProfiles = pgTable("gamification_profiles", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" })
+    .unique(),
+  xp: integer("xp").default(0).notNull(),
+  coins: integer("coins").default(0).notNull(),
+  level: integer("level").default(1).notNull(),
+  rank: varchar("rank", { length: 30 }).default("Bronze").notNull(),
+  streak: integer("streak").default(0).notNull(),
+  lastActiveDate: varchar("last_active_date", { length: 10 }),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// ===== DAILY QUESTS TABLE =====
+export const dailyQuests = pgTable("daily_quests", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  questDate: varchar("quest_date", { length: 10 }).notNull(),
+  questKey: varchar("quest_key", { length: 80 }).notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  target: integer("target").default(2).notNull(),
+  progress: integer("progress").default(0).notNull(),
+  rewardXp: integer("reward_xp").default(50).notNull(),
+  rewardCoins: integer("reward_coins").default(20).notNull(),
+  completed: boolean("completed").default(false).notNull(),
+  claimed: boolean("claimed").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// ===== COURSE PROGRESS TABLE =====
+export const courseProgress = pgTable("course_progress", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" })
+    .unique(),
+  trackTitle: varchar("track_title", { length: 160 }).notNull(),
+  path: jsonb("path").notNull(),
+  completedNodes: integer("completed_nodes").default(1).notNull(),
+  unlockedNodes: integer("unlocked_nodes").default(2).notNull(),
+  activeNode: integer("active_node").default(1).notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

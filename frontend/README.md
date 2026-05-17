@@ -5,7 +5,7 @@ Frontend utama H-Mate yang dibangun dengan Next.js 16 App Router dan React 19. R
 ## Fitur Utama
 
 - Landing page H-Mate dengan CTA registrasi, login, dan eksplorasi fitur
-- Autentikasi berbasis session dengan `iron-session`
+- Autentikasi berbasis session dengan `iron-session`, Google OAuth, dan verifikasi email via Resend
 - Onboarding karier wajib setelah login/register untuk memilih minat karier awal
 - Tes minat bakat AI dan penyimpanan hasil tes ke database
 - Dashboard user untuk melihat profil, aktivitas, roadmap, dan AI summary
@@ -66,6 +66,12 @@ Variabel yang dipakai aplikasi:
 | `SESSION_SECRET` | Ya | Secret untuk cookie session `iron-session` |
 | `NEXT_PUBLIC_API_URL` | Ya | Base URL backend Express, dipakai oleh client dan build Docker |
 | `ANTHROPIC_API_KEY` | Ya | Dipakai oleh `src/app/api/roadmaps/generate/route.js` |
+| `GOOGLE_CLIENT_ID` | Opsional | Client ID OAuth Google |
+| `GOOGLE_CLIENT_SECRET` | Opsional | Client secret OAuth Google |
+| `GOOGLE_REDIRECT_URI` | Opsional | Callback Google OAuth, contoh `http://localhost:3001/api/auth/google/callback` |
+| `NEXT_PUBLIC_APP_URL` | Ya production | Base URL publik untuk link verifikasi email |
+| `RESEND_API_KEY` | Ya production | API key Resend untuk email verification |
+| `EMAIL_FROM` | Ya production | Sender Resend, harus dari domain yang sudah verified |
 
 ## Menjalankan Secara Lokal
 
@@ -115,6 +121,7 @@ npm run dev -- --port 3001
 
 - `/` - landing page H-Mate
 - `/login` dan `/register` - autentikasi user
+- `/verify-email` - status dan kirim ulang verifikasi email
 - `/onboarding` - gate perkenalan minat karier sebelum dashboard
 - `/dashboard` - ringkasan profil, roadmap, dan aktivitas
 - `/tes-minat` - tes minat bakat
@@ -123,7 +130,7 @@ npm run dev -- --port 3001
 
 ### Next.js API routes
 
-- `/api/auth/*` - login, logout, register, current user
+- `/api/auth/*` - login, logout, register, Google OAuth, verify email, current user
 - `/api/onboarding` - baca status onboarding dan simpan minat karier awal
 - `/api/profile` dan `/api/profile/ai-summary` - profil dan summary AI
 - `/api/conversations/*` - simpan dan ambil riwayat percakapan

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser, getSession } from "@/lib/auth";
+import { awardGamificationEvent } from "@/lib/gamification";
 import { userProfiles, users } from "@/lib/schema";
 import { eq } from "drizzle-orm";
 
@@ -136,6 +137,10 @@ export async function POST(request) {
     }
 
     await syncSessionOnboarding(updatedUser);
+
+    await awardGamificationEvent(user.id, "onboarding").catch((error) => {
+      console.warn("Gamification reward failed:", error);
+    });
 
     return NextResponse.json({
       success: true,

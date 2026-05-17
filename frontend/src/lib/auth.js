@@ -1,4 +1,3 @@
-// /lib/auth.js
 import bcrypt from "bcryptjs";
 import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
@@ -13,7 +12,7 @@ const sessionOptions = {
     secure: process.env.NODE_ENV === "production",
     httpOnly: true,
     sameSite: "lax",
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: 60 * 60 * 24 * 7,
   },
 };
 
@@ -22,6 +21,10 @@ export async function hashPassword(password) {
 }
 
 export async function verifyPassword(password, hashedPassword) {
+  if (!hashedPassword) {
+    return false;
+  }
+
   return bcrypt.compare(password, hashedPassword);
 }
 
@@ -35,7 +38,6 @@ export async function isAuthenticated() {
   return !!session.user;
 }
 
-// ✅ FIX: Fetch fresh data from DB setiap kali dipanggil
 export async function getCurrentUser() {
   try {
     const session = await getSession();
@@ -44,12 +46,15 @@ export async function getCurrentUser() {
       return null;
     }
 
-    // ✅ Fetch fresh user data from database (termasuk age)
     const [user] = await db
       .select({
         id: users.id,
+        email: users.email,
         username: users.username,
-        age: users.age,
+        authProvider: users.authProvider,
+        googleId: users.googleId,
+        avatarUrl: users.avatarUrl,
+        emailVerifiedAt: users.emailVerifiedAt,
         isAdmin: users.isAdmin,
         onboardingCompleted: users.onboardingCompleted,
         onboardingCompletedAt: users.onboardingCompletedAt,
@@ -65,7 +70,7 @@ export async function getCurrentUser() {
 
     return user;
   } catch (error) {
-    console.error("❌ getCurrentUser error:", error);
+    console.error("getCurrentUser error:", error);
     return null;
   }
 }

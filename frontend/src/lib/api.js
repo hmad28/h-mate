@@ -35,8 +35,8 @@ export async function sendConsultation(message, history = []) {
   return apiCall("/api/konsultasi", { message, history });
 }
 
-export async function generateQuestions(questionCount = 25, userAge = null) {
-  return apiCall("/api/generate-questions", { questionCount, userAge });
+export async function generateQuestions(questionCount = 25) {
+  return apiCall("/api/generate-questions", { questionCount });
 }
 
 export async function analyzeResults(answers) {

@@ -6,6 +6,51 @@ const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 });
 
+async function generateRoadmapText(prompt) {
+  if (process.env.NINE_ROUTER_API_KEY && process.env.NINE_ROUTER_BASE_URL) {
+    const endpoint = `${process.env.NINE_ROUTER_BASE_URL.replace(/\/$/, "")}/chat/completions`;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.NINE_ROUTER_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: process.env.NINE_ROUTER_MODEL || "gemini-2.5-flash",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You generate practical career roadmaps. Return only valid JSON.",
+          },
+          { role: "user", content: prompt },
+        ],
+        temperature: 0.7,
+        max_tokens: 4096,
+        response_format: { type: "json_object" },
+      }),
+    });
+
+    const payload = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      throw new Error(
+        payload?.error?.message || payload?.message || "9router request failed"
+      );
+    }
+
+    return payload?.choices?.[0]?.message?.content || "";
+  }
+
+  const message = await anthropic.messages.create({
+    model: "claude-sonnet-4-20250514",
+    max_tokens: 4096,
+    messages: [{ role: "user", content: prompt }],
+  });
+
+  return message.content[0].text;
+}
+
 export async function POST(request) {
   try {
     const user = await getCurrentUser();
@@ -18,14 +63,7 @@ export async function POST(request) {
 
     const { targetRole, currentStatus, hasGoal } = await request.json();
 
-    // Generate roadmap using Claude
-    const message = await anthropic.messages.create({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 4096,
-      messages: [
-        {
-          role: "user",
-          content: `Generate roadmap karir untuk: ${targetRole}
+    const prompt = `Generate roadmap karir untuk: ${targetRole}
 Status saat ini: ${currentStatus}
 Punya goal: ${hasGoal}
 
@@ -49,12 +87,9 @@ Buat roadmap dalam format JSON dengan struktur:
   "careerTips": ["tip1", "tip2"]
 }
 
-Buat minimal 4-6 fase yang realistis untuk mencapai karir ${targetRole}.`,
-        },
-      ],
-    });
+Buat minimal 4-6 fase yang realistis untuk mencapai karir ${targetRole}.`;
 
-    const roadmapData = JSON.parse(message.content[0].text);
+    const roadmapData = JSON.parse(await generateRoadmapText(prompt));
 
     return NextResponse.json({
       success: true,

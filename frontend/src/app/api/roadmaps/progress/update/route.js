@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { roadmaps, roadmapProgress } from "@/lib/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { awardGamificationEvent } from "@/lib/gamification";
 import { and, eq } from "drizzle-orm";
 
 function isValidUuid(value) {
@@ -92,6 +93,10 @@ export async function POST(request) {
       );
     }
 
+    await awardGamificationEvent(user.id, "roadmap_progress").catch((error) => {
+      console.warn("Gamification reward failed:", error);
+    });
+
     return NextResponse.json({
       success: true,
       data: updatedProgress,
@@ -99,7 +104,7 @@ export async function POST(request) {
   } catch (error) {
     console.error("❌ Update roadmap progress error:", error);
     return NextResponse.json(
-      { error: "Gagal memperbarui progress roadmap", details: error.message },
+      { error: "Gagal memperbarui progress roadmap" },
       { status: 500 }
     );
   }

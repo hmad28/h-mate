@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { conversations } from "@/lib/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { awardGamificationEvent } from "@/lib/gamification";
 
 export async function POST(request) {
   try {
@@ -32,6 +33,10 @@ export async function POST(request) {
         message,
       })
       .returning();
+
+    await awardGamificationEvent(user.id, "conversation_saved").catch((error) => {
+      console.warn("Gamification reward failed:", error);
+    });
 
     return NextResponse.json({
       success: true,

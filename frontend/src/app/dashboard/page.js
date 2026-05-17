@@ -5,18 +5,17 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   Award,
-  BookOpen,
   Brain,
   CheckCircle2,
   ClipboardList,
+  Coins,
   Flame,
-  Gauge,
-  LockKeyhole,
   LogOut,
   Map,
   MessageSquare,
   RefreshCw,
   Route,
+  Trophy,
   Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -45,37 +44,21 @@ const quickActions = [
   },
 ];
 
-const plannedModules = [
-  {
-    icon: BookOpen,
-    title: "Your Learning Path",
-    milestone: "P1-M4",
-    description:
-      "Jalur belajar personal akan mengubah roadmap menjadi urutan skill, resource, dan checkpoint yang rapi.",
-    items: ["Skill sequence", "Resource queue", "Milestone checkpoints"],
-  },
-  {
-    icon: Flame,
-    title: "Daily Quest",
-    milestone: "P2-M5",
-    description:
-      "Ritual harian untuk menjaga momentum kecil: refleksi karier, latihan singkat, dan review progres.",
-    items: ["Focus prompt", "Practice task", "Streak review"],
-  },
-];
-
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [profileData, setProfileData] = useState(null);
   const [aiSummary, setAiSummary] = useState(null);
+  const [gamification, setGamification] = useState(null);
   const [loading, setLoading] = useState(true);
   const [summaryLoading, setSummaryLoading] = useState(false);
+  const [questLoading, setQuestLoading] = useState(false);
 
   useEffect(() => {
     fetchUser();
     fetchProfile();
     fetchAiSummary();
+    fetchGamification();
   }, []);
 
   const fetchUser = async () => {
@@ -116,10 +99,51 @@ export default function DashboardPage() {
     }
   };
 
+  const fetchGamification = async () => {
+    try {
+      const response = await fetch("/api/gamification/summary");
+      if (response.ok) {
+        const data = await response.json();
+        setGamification(data.data);
+      }
+    } catch (error) {
+      console.error("Error fetching gamification:", error);
+    }
+  };
+
+  const completeQuestStep = async () => {
+    setQuestLoading(true);
+    try {
+      const response = await fetch("/api/gamification/quest/progress", {
+        method: "POST",
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setGamification(data.data);
+        const completed = data.data?.questResult?.quest?.completed;
+        toast.success(
+          completed
+            ? "Quest complete! +50 XP +20 coins"
+            : "Lesson progress ditambah"
+        );
+      } else {
+        toast.error("Gagal update quest");
+      }
+    } catch (error) {
+      console.error("Error completing quest:", error);
+      toast.error("Terjadi kesalahan");
+    } finally {
+      setQuestLoading(false);
+    }
+  };
+
   const generateAiSummary = async () => {
     setSummaryLoading(true);
     try {
-      const response = await fetch("/api/profile/ai-summary", { method: "POST" });
+      const response = await fetch("/api/profile/ai-summary", {
+        method: "POST",
+      });
       if (response.ok) {
         const data = await response.json();
         setAiSummary(data.data);
@@ -144,7 +168,7 @@ export default function DashboardPage() {
       toast.success("Logout berhasil");
       router.push("/login");
       router.refresh();
-    } catch (error) {
+    } catch {
       toast.error("Gagal logout");
     }
   };
@@ -159,6 +183,14 @@ export default function DashboardPage() {
   const interests = Array.isArray(profile?.interests) ? profile.interests : [];
   const progress = profileData?.overallProgress || 0;
   const activeRoadmap = roadmaps[0]?.roadmap;
+  const gameProfile = gamification?.profile;
+  const dailyQuest = gamification?.quest;
+  const course = gamification?.course;
+  const leaderboard = gamification?.leaderboard || [];
+  const pathNodes = Array.isArray(course?.path) ? course.path : [];
+  const focusLabel = interests[0] || careerMatches[0]?.title || "Career Builder";
+  const levelProgress = gameProfile?.progressPercentage || 0;
+  const questProgress = dailyQuest?.progressPercentage || 0;
 
   if (loading) {
     return (
@@ -173,76 +205,63 @@ export default function DashboardPage() {
 
   return (
     <main className="hm-page">
-      <section className="hm-container py-10">
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="hm-kicker">Command center</p>
-            <h1 className="hm-display mt-3 text-4xl md:text-6xl">
-              Halo, {user?.username || "Explorer"}
-            </h1>
-            <p className="mt-3 max-w-2xl text-[var(--hm-muted)]">
-              Lihat progres, pilih aksi berikutnya, dan jaga momentum kariermu.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className={`inline-flex min-h-11 items-center justify-center gap-2 px-4 ${buttonDanger}`}
-          >
-            <LogOut className="h-4 w-4" />
-            Logout
-          </button>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="hm-container py-8 md:py-10">
+        <div className="hm-dashboard-hero">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            className="hm-panel p-6"
+            className="hm-dashboard-intro"
           >
-            <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="hm-kicker">Career focus</p>
-                <h2 className="hm-display mt-3 text-4xl">
-                  {interests[0] || careerMatches[0]?.title || "Belum dipilih"}
-                </h2>
-                <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--hm-muted)]">
-                  Fokus ini akan menjadi basis course, roadmap, dan konsultasi
-                  di modul berikutnya.
+                <p className="hm-kicker">Career command deck</p>
+                <h1 className="hm-display mt-3 text-4xl md:text-6xl">
+                  Halo, {user?.username || "Explorer"}
+                </h1>
+                <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--hm-muted)]">
+                  Fokus hari ini: lanjutkan path, ambil quest, dan simpan
+                  momentum kariermu.
                 </p>
               </div>
-              <div className="hm-card min-w-36 p-4">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--hm-muted)]">
-                  Progress
+              <button
+                type="button"
+                onClick={handleLogout}
+                className={`inline-flex min-h-11 items-center justify-center gap-2 px-4 ${buttonDanger}`}
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+            </div>
+
+            <div className="hm-dashboard-focus">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[var(--hm-faint)]">
+                  Active path
                 </p>
-                <p className="hm-display mt-2 text-4xl text-[var(--hm-accent)]">
-                  {progress}%
+                <h2 className="hm-display mt-2 text-3xl">{focusLabel}</h2>
+                <p className="mt-2 text-sm leading-6 text-[var(--hm-muted)]">
+                  Path ini dipakai untuk course, roadmap, dan konsultasi AI.
                 </p>
               </div>
-            </div>
-
-            <div className="hm-progress mt-8 h-3">
-              <span style={{ width: `${progress}%` }} />
-            </div>
-
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              {[
-                { icon: Brain, label: "Tests", value: latestTests.length },
-                { icon: Map, label: "Roadmaps", value: roadmaps.length },
-                {
-                  icon: CheckCircle2,
-                  label: "Activities",
-                  value: recentActivities.length,
-                },
-              ].map((stat) => (
-                <div key={stat.label} className="hm-card p-4">
-                  <stat.icon className="h-5 w-5 text-[var(--hm-accent-2)]" />
-                  <p className="hm-display mt-4 text-2xl">{stat.value}</p>
-                  <p className="text-xs uppercase tracking-[0.14em] text-[var(--hm-muted)]">
-                    {stat.label}
-                  </p>
+              <div className="hm-dashboard-progress">
+                <div className="flex items-center justify-between text-xs font-black uppercase tracking-[0.12em] text-[var(--hm-faint)]">
+                  <span>Overall progress</span>
+                  <span>{progress}%</span>
                 </div>
-              ))}
+                <div className="hm-progress mt-3 h-3">
+                  <span style={{ width: `${progress}%` }} />
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              <GameStat icon={Brain} label="Tests" value={latestTests.length} />
+              <GameStat icon={Map} label="Roadmaps" value={roadmaps.length} />
+              <GameStat
+                icon={CheckCircle2}
+                label="Activities"
+                value={recentActivities.length}
+              />
             </div>
           </motion.div>
 
@@ -250,79 +269,201 @@ export default function DashboardPage() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08 }}
-            className="hm-panel p-6"
+            className="hm-player-card"
           >
-            <p className="hm-kicker">Next action</p>
-            <h2 className="hm-display mt-3 text-3xl">
-              {activeRoadmap ? "Continue your roadmap" : "Start with a signal"}
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-[var(--hm-muted)]">
-              {activeRoadmap
-                ? activeRoadmap.title
-                : "Ambil tes minat atau buat roadmap pertama untuk membuka dashboard yang lebih personal."}
-            </p>
-            <div className="mt-6 flex flex-col gap-3">
-              <Link href={activeRoadmap ? `/roadmap/${activeRoadmap.id}` : "/tes-minat"}>
-                <span className={`${buttonPrimary} w-full px-4`}>
-                  <Zap className="h-4 w-4" />
-                  {activeRoadmap ? "Buka Roadmap" : "Mulai Tes Minat"}
-                </span>
-              </Link>
-              <Link href="/roadmap">
-                <span className={`${buttonSecondary} w-full px-4`}>
-                  <Route className="h-4 w-4" />
-                  Generate Roadmap
-                </span>
-              </Link>
+            <div
+              className="hm-dashboard-ring"
+              style={{ "--xp": `${levelProgress}%` }}
+            >
+              <div className="hm-dashboard-ring-core">
+                <span>Level</span>
+                <strong>{gameProfile?.level || 1}</strong>
+              </div>
+            </div>
+            <div className="mt-5 text-center">
+              <p className="hm-display text-3xl">{gameProfile?.xp || 0} XP</p>
+              <p className="mt-1 text-xs font-black uppercase tracking-[0.14em] text-[var(--hm-accent)]">
+                {gameProfile?.rank || "Bronze"} Rank
+              </p>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <MiniStat
+                icon={Coins}
+                label="Coins"
+                value={gameProfile?.coins || 0}
+                warm
+              />
+              <MiniStat
+                icon={Flame}
+                label="Streak"
+                value={gameProfile?.streak || 0}
+                warm
+              />
+            </div>
+            <div className="mt-5 flex items-center justify-between text-xs font-black uppercase tracking-[0.12em] text-[var(--hm-faint)]">
+              <span>{gameProfile?.progressXp || 0} / 500 XP</span>
+              <span>Level {gameProfile?.nextLevel || 2}</span>
+            </div>
+            <div className="hm-progress mt-2 h-3">
+              <span style={{ width: `${levelProgress}%` }} />
             </div>
           </motion.div>
         </div>
 
-        <div className="mt-4 grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
-          <section className="hm-panel overflow-hidden p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="hm-kicker">XP & level</p>
-                <h2 className="hm-display mt-2 text-3xl">Level indicator</h2>
-              </div>
-              <span className="inline-flex items-center gap-2 rounded-[var(--hm-radius-sm)] border border-[var(--hm-border)] bg-[var(--hm-surface-muted)] px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--hm-muted)]">
-                <Gauge className="h-3.5 w-3.5" />
-                P1-M3
-              </span>
-            </div>
-
-            <div className="mt-6 rounded-[var(--hm-radius-lg)] border border-[var(--hm-border)] bg-[var(--hm-surface-strong)] p-5">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--hm-muted)]">
-                    Empty state
-                  </p>
-                  <p className="hm-display mt-2 text-4xl text-[var(--hm-accent)]">
-                    0 XP
-                  </p>
-                </div>
-                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--hm-border-strong)] bg-[rgba(217,255,63,0.26)]">
-                  <LockKeyhole className="h-6 w-6 text-[var(--hm-accent)]" />
-                </div>
-              </div>
-              <div className="hm-progress mt-5 h-2">
-                <span style={{ width: "0%" }} />
-              </div>
-              <p className="mt-4 text-sm leading-6 text-[var(--hm-muted)]">
-                XP tracking belum aktif. Area ini disiapkan untuk level, badge,
-                dan progres mingguan saat modul P1-M3 masuk.
+        <section className="hm-game-hub mt-5">
+          <div className="hm-game-hub-head">
+            <div>
+              <p className="hm-kicker">Career game hub</p>
+              <h2 className="hm-display mt-2 text-4xl md:text-5xl">
+                Jalankan misi hari ini.
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--hm-muted)]">
+                XP, coins, quest harian, course path, dan leaderboard tersimpan
+                di akun kamu.
               </p>
             </div>
-          </section>
+            <div className="hm-next-action">
+              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[var(--hm-faint)]">
+                Next action
+              </p>
+              <p className="mt-2 text-sm font-black text-[var(--hm-text)]">
+                {activeRoadmap ? activeRoadmap.title : "Start with a signal"}
+              </p>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row lg:flex-col">
+                <Link
+                  href={activeRoadmap ? `/roadmap/${activeRoadmap.id}` : "/tes-minat"}
+                >
+                  <span className={`${buttonPrimary} w-full px-4 text-sm`}>
+                    <Zap className="h-4 w-4" />
+                    {activeRoadmap ? "Buka Roadmap" : "Mulai Tes Minat"}
+                  </span>
+                </Link>
+                <Link href="/roadmap">
+                  <span className={`${buttonSecondary} w-full px-4 text-sm`}>
+                    <Route className="h-4 w-4" />
+                    Generate Roadmap
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </div>
 
-          <section className="grid gap-4 md:grid-cols-2">
-            {plannedModules.map((module) => (
-              <PlannedModuleCard key={module.title} module={module} />
-            ))}
-          </section>
-        </div>
+          <div className="hm-game-grid">
+            <div className="hm-quest-card">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="hm-kicker">Daily Quest</p>
+                  <h3 className="hm-display mt-2 text-2xl">
+                    {dailyQuest?.title || "Complete 2 focused lessons"}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-[var(--hm-muted)]">
+                    Selesaikan lesson di jalur karier pilihanmu.
+                  </p>
+                </div>
+                <Flame className="h-6 w-6 text-[var(--hm-warning)]" />
+              </div>
+              <div className="mt-5 flex items-center justify-between text-xs font-black uppercase tracking-[0.12em] text-[var(--hm-faint)]">
+                <span>
+                  {dailyQuest?.progress || 0} / {dailyQuest?.target || 2} lessons
+                </span>
+                <span>{questProgress}%</span>
+              </div>
+              <div className="hm-progress mt-2 h-3">
+                <span style={{ width: `${questProgress}%` }} />
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <span className="hm-reward-chip text-[var(--hm-accent)]">
+                  <Trophy className="h-3.5 w-3.5" />
+                  {dailyQuest?.rewardXp || 50} XP
+                </span>
+                <span className="hm-reward-chip text-[var(--hm-warning)]">
+                  <Coins className="h-3.5 w-3.5" />
+                  {dailyQuest?.rewardCoins || 20} coins
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={completeQuestStep}
+                disabled={questLoading || dailyQuest?.completed}
+                className={`${buttonPrimary} mt-5 w-full px-4 disabled:cursor-not-allowed disabled:opacity-55`}
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                {dailyQuest?.completed
+                  ? "Quest Complete"
+                  : questLoading
+                    ? "Updating"
+                    : "Complete Lesson"}
+              </button>
+            </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="hm-path-card">
+              <p className="hm-kicker">Your Learning Path</p>
+              <h3 className="hm-display mt-2 text-2xl">
+                {course?.trackTitle || "Career Builder"}
+              </h3>
+              <div className="hm-dashboard-path mt-5">
+                {pathNodes.length > 0 ? (
+                  pathNodes.map((node, index) => (
+                    <div key={`${node.title}-${index}`} className="hm-dashboard-path-step">
+                      <span
+                        className={`hm-dashboard-path-node ${
+                          node.status === "done"
+                            ? "hm-dashboard-path-node-done"
+                            : node.status === "active"
+                              ? "hm-dashboard-path-node-active"
+                              : "hm-dashboard-path-node-locked"
+                        }`}
+                      >
+                        {index + 1}
+                      </span>
+                      <div>
+                        <p className="font-black text-[var(--hm-text)]">
+                          {node.title}
+                        </p>
+                        <p className="text-xs leading-5 text-[var(--hm-muted)]">
+                          {node.description}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <EmptyState text="Course path akan muncul setelah profil gamification siap." />
+                )}
+              </div>
+            </div>
+
+            <div className="hm-league-card">
+              <p className="hm-kicker">Career League</p>
+              <h3 className="hm-display mt-2 text-2xl">Leaderboard</h3>
+              <div className="mt-5 space-y-3">
+                {leaderboard.length > 0 ? (
+                  leaderboard.map((row, index) => (
+                    <div
+                      key={`${row.username}-${index}`}
+                      className="hm-dashboard-leader-row"
+                    >
+                      <div>
+                        <p className="font-black">
+                          #{index + 1} {row.username}
+                        </p>
+                        <p className="text-xs text-[var(--hm-muted)]">
+                          Level {row.level} - {row.rank}
+                        </p>
+                      </div>
+                      <p className="text-sm font-black text-[var(--hm-accent)]">
+                        {row.xp} XP
+                      </p>
+                    </div>
+                  ))
+                ) : (
+                  <EmptyState text="Leaderboard akan terisi setelah user mulai mendapat XP." />
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className="mt-5 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
           <section className="hm-panel p-6">
             <div className="flex items-center justify-between gap-4">
               <div>
@@ -395,7 +536,7 @@ export default function DashboardPage() {
           </section>
         </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="mt-5 grid gap-4 lg:grid-cols-2">
           <section className="hm-panel p-6">
             <p className="hm-kicker">Career matches</p>
             <div className="mt-5 space-y-3">
@@ -410,7 +551,7 @@ export default function DashboardPage() {
                         </p>
                       </div>
                       <span className="text-sm font-black text-[var(--hm-accent)]">
-                        {match.match_percentage ?? "-"}
+                        {match.match_percentage ?? "-"}%
                       </span>
                     </div>
                   </div>
@@ -426,7 +567,10 @@ export default function DashboardPage() {
             <div className="mt-5 space-y-3">
               {recentActivities.length > 0 ? (
                 recentActivities.map((activity) => (
-                  <div key={`${activity.type}-${activity.id}`} className="hm-card flex items-center gap-3 p-4">
+                  <div
+                    key={`${activity.type}-${activity.id}`}
+                    className="hm-card flex items-center gap-3 p-4"
+                  >
                     <CheckCircle2 className="h-5 w-5 text-[var(--hm-success)]" />
                     <div>
                       <p className="font-semibold">
@@ -462,41 +606,24 @@ function EmptyState({ text }) {
   );
 }
 
-function PlannedModuleCard({ module }) {
-  const Icon = module.icon;
-
+function GameStat({ icon: Icon, label, value }) {
   return (
-    <article className="hm-panel relative overflow-hidden p-6">
-      <div className="pointer-events-none absolute right-0 top-0 h-28 w-28 rounded-bl-full bg-[rgba(217,255,63,0.22)]" />
-      <div className="relative flex items-start justify-between gap-4">
-        <div className="flex h-11 w-11 items-center justify-center rounded-[var(--hm-radius-md)] border border-[var(--hm-border)] bg-[var(--hm-surface-muted)]">
-          <Icon className="h-5 w-5 text-[var(--hm-accent-2)]" />
-        </div>
-        <span className="inline-flex items-center gap-2 rounded-[var(--hm-radius-sm)] border border-[var(--hm-border)] bg-[var(--hm-surface-muted)] px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--hm-muted)]">
-          <LockKeyhole className="h-3.5 w-3.5" />
-          {module.milestone}
-        </span>
-      </div>
-      <h3 className="hm-display relative mt-6 text-2xl">{module.title}</h3>
-      <p className="relative mt-3 text-sm leading-6 text-[var(--hm-muted)]">
-        {module.description}
+    <div className="rounded-[var(--hm-radius-md)] border border-[var(--hm-border)] bg-[var(--hm-surface-strong)] p-4">
+      <Icon className="h-4 w-4 text-[var(--hm-accent-2)]" />
+      <p className="hm-display mt-3 text-2xl">{value}</p>
+      <p className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--hm-faint)]">
+        {label}
       </p>
-      <div className="relative mt-5 space-y-2">
-        {module.items.map((item) => (
-          <div
-            key={item}
-            className="flex items-center justify-between rounded-[var(--hm-radius-sm)] border border-[var(--hm-border)] bg-[var(--hm-surface-muted)] px-3 py-2 text-sm"
-          >
-            <span className="font-semibold text-[var(--hm-text)]">{item}</span>
-            <span className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--hm-faint)]">
-              Locked
-            </span>
-          </div>
-        ))}
-      </div>
-      <div className="relative mt-5 inline-flex items-center gap-2 rounded-[var(--hm-radius-sm)] border border-[var(--hm-border-strong)] bg-[rgba(217,255,63,0.13)] px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--hm-accent)]">
-        Coming soon
-      </div>
-    </article>
+    </div>
+  );
+}
+
+function MiniStat({ icon: Icon, label, value, warm = false }) {
+  return (
+    <div className="hm-mini-stat">
+      <Icon className={`h-4 w-4 ${warm ? "text-[var(--hm-warning)]" : "text-[var(--hm-accent)]"}`} />
+      <strong>{value}</strong>
+      <span>{label}</span>
+    </div>
   );
 }

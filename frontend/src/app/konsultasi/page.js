@@ -172,7 +172,7 @@ export default function KonsultasiPage() {
         ? [
             {
               role: "assistant",
-              content: `[SYSTEM CONTEXT: User ini adalah ${currentUser.username}, umur ${currentUser.age} tahun. Panggil dia dengan username-nya dan sesuaikan saran karir dengan umurnya.]`,
+              content: `[SYSTEM CONTEXT: User ini adalah ${currentUser.username}. Panggil dia dengan username-nya dan sesuaikan saran karier dengan konteks yang dia ceritakan.]`,
             },
             ...history,
           ]

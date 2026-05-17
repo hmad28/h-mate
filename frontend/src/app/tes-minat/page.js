@@ -47,24 +47,12 @@ export default function TesMinatPage() {
     setError(null);
 
     try {
-      let userAge = null;
-
-      try {
-        const userResponse = await fetch("/api/auth/me");
-        if (userResponse.ok) {
-          const userData = await userResponse.json();
-          userAge = userData.user?.age;
-        }
-      } catch (ageError) {
-        console.log("Could not fetch user age");
-      }
-
       let response;
       let currentRetry = 0;
 
       while (currentRetry <= MAX_RETRIES) {
         try {
-          response = await generateQuestions(25, userAge);
+          response = await generateQuestions(25);
 
           if (
             !response?.data?.questions ||

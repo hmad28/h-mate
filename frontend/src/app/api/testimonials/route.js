@@ -15,7 +15,6 @@ export async function GET(request) {
         rating: summaryRatings.rating,
         feedback: summaryRatings.feedbackReason,
         username: users.username,
-        age: users.age,
         createdAt: summaryRatings.createdAt,
       })
       .from(summaryRatings)
@@ -32,18 +31,12 @@ export async function GET(request) {
 
     // Transform data
     const formattedTestimonials = testimonials.map((t) => {
-      let role = "Pengguna";
-      if (t.age <= 15) role = "Siswa SMP";
-      else if (t.age <= 18) role = "Siswa SMA";
-      else if (t.age <= 22) role = "Mahasiswa";
-      else role = "Fresh Graduate";
-
       const avatar = t.username.substring(0, 2).toUpperCase();
 
       return {
         id: t.id,
         name: t.username,
-        role: role,
+        role: "H-Mate User",
         avatar: avatar,
         text: t.feedback,
         rating: t.rating,

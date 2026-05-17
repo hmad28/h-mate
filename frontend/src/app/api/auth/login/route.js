@@ -2,49 +2,73 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { users } from "@/lib/schema";
 import { verifyPassword, getSession } from "@/lib/auth";
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 
 export async function POST(request) {
   try {
-    const { username, password } = await request.json();
+    const { identifier, username, password } = await request.json();
+    const rawIdentifier = String(identifier || username || "").trim();
+    const normalizedIdentifier = rawIdentifier.toLowerCase();
 
-    // Validation
-    if (!username || !password) {
+    if (!normalizedIdentifier || !password) {
       return NextResponse.json(
-        { error: "Username dan password harus diisi" },
+        { error: "Email/username dan password harus diisi" },
         { status: 400 }
       );
     }
 
-    // Find user
     const [user] = await db
       .select()
       .from(users)
-      .where(eq(users.username, username))
+      .where(
+        or(
+          eq(users.username, normalizedIdentifier),
+          eq(users.email, normalizedIdentifier)
+        )
+      )
       .limit(1);
 
     if (!user) {
       return NextResponse.json(
-        { error: "Username atau password salah" },
+        { error: "Email/username atau password salah" },
         { status: 401 }
       );
     }
 
-    // Verify password
+    if (!user.password) {
+      return NextResponse.json(
+        { error: "Akun ini memakai Google Login" },
+        { status: 401 }
+      );
+    }
+
+    if (user.authProvider === "password" && !user.emailVerifiedAt) {
+      return NextResponse.json(
+        {
+          error: "Email belum diverifikasi. Cek inbox atau kirim ulang verifikasi.",
+          code: "email_unverified",
+          email: user.email,
+        },
+        { status: 403 }
+      );
+    }
+
     const isValid = await verifyPassword(password, user.password);
     if (!isValid) {
       return NextResponse.json(
-        { error: "Username atau password salah" },
+        { error: "Email/username atau password salah" },
         { status: 401 }
       );
     }
 
-    // Create session
     const session = await getSession();
     session.user = {
       id: user.id,
+      email: user.email,
       username: user.username,
-      age: user.age,
+      authProvider: user.authProvider,
+      avatarUrl: user.avatarUrl,
+      emailVerifiedAt: user.emailVerifiedAt,
       isAdmin: user.isAdmin,
       onboardingCompleted: user.onboardingCompleted,
     };
@@ -52,13 +76,7 @@ export async function POST(request) {
 
     return NextResponse.json({
       message: "Login berhasil!",
-      user: {
-        id: user.id,
-        username: user.username,
-        age: user.age,
-        isAdmin: user.isAdmin,
-        onboardingCompleted: user.onboardingCompleted,
-      },
+      user: session.user,
     });
   } catch (error) {
     console.error("Login error:", error);

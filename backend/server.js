@@ -7,20 +7,26 @@ import "dotenv/config";
 // === INISIALISASI ===
 const app = express();
 const PORT = process.env.PORT || 3000;
+const nineRouterApiKey = process.env.NINE_ROUTER_API_KEY;
+const nineRouterBaseUrl = process.env.NINE_ROUTER_BASE_URL;
+const nineRouterModel = process.env.NINE_ROUTER_MODEL || "gemini-2.5-flash";
+const useNineRouter = Boolean(nineRouterApiKey && nineRouterBaseUrl);
 
 // Validasi GEMINI_API_KEY
-if (!process.env.GEMINI_API_KEY) {
+if (!useNineRouter && !process.env.GEMINI_API_KEY) {
   console.error("❌ ERROR: GEMINI_API_KEY tidak ditemukan!");
-  console.error("Set environment variable GEMINI_API_KEY sebelum menjalankan server");
+  console.error("Set NINE_ROUTER_API_KEY + NINE_ROUTER_BASE_URL atau GEMINI_API_KEY sebelum menjalankan server");
   process.exit(1); // Stop server kalau API key ga ada
 }
 
 // Inisialisasi Gemini AI
 let ai;
 try {
-  ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY,
-  });
+  ai = useNineRouter
+    ? null
+    : new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+      });
 } catch (error) {
   console.error("❌ ERROR initializing GoogleGenAI:", error);
   process.exit(1);
@@ -50,12 +56,49 @@ const apiLimiter = rateLimit({
 app.use("/api", apiLimiter);
 
 // === HELPER FUNCTION ===
+async function generateWithNineRouter(prompt, systemInstruction, isJSON = false) {
+  const endpoint = `${nineRouterBaseUrl.replace(/\/$/, "")}/chat/completions`;
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${nineRouterApiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: nineRouterModel,
+      messages: [
+        { role: "system", content: systemInstruction },
+        { role: "user", content: prompt },
+      ],
+      temperature: 0.7,
+      max_tokens: 8192,
+      ...(isJSON ? { response_format: { type: "json_object" } } : {}),
+    }),
+  });
+
+  const payload = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message =
+      payload?.error?.message || payload?.message || "9router request failed";
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
+  }
+
+  return payload?.choices?.[0]?.message?.content || "";
+}
+
 async function generateAIContent(prompt, systemInstruction, isJSON = false) {
   const maxRetries = 3;
   const baseDelay = 3000; // 3 detik
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
+      if (useNineRouter) {
+        return await generateWithNineRouter(prompt, systemInstruction, isJSON);
+      }
+
       const config = {
         systemInstruction: systemInstruction,
         temperature: 0.7,
@@ -205,7 +248,7 @@ Jawab dalam Bahasa Indonesia yang natural dan enak dibaca.
 // ============================================
 
 app.post("/api/generate-questions", async (req, res) => {
-  const { questionCount = 25, userAge } = req.body;
+  const { questionCount = 25 } = req.body;
 
   try {
     // Generate UNIQUE random seed
@@ -214,57 +257,19 @@ app.post("/api/generate-questions", async (req, res) => {
     const randomStr = Math.random().toString(36).substr(2, 9);
     const uniqueId = `${randomSeed}-${timestamp}-${randomStr}`;
     
-    // Determine age group
-    let ageGroup, ageContext, languageLevel, exampleQuestions;
-    
-    if (!userAge || userAge <= 15) {
-      ageGroup = "SMP";
-      ageContext = "User adalah siswa SMP (12-15 tahun)";
-      languageLevel = `BAHASA: SANGAT SEDERHANA
-        - Pakai kata sehari-hari: suka, senang, main, belajar, kerja
-        - HINDARI: produktif, efisien, optimal, preferensi
-        - Pertanyaan MAX 15 kata, opsi MAX 10 kata`;
-              
-              exampleQuestions = `
-        CONTOH BAGUS (SMP):
-        "Kalau weekend, kamu lebih suka ngapain?"
-        A. Main bareng temen di luar
-        B. Santai di rumah sendiri  
-        C. Belajar hal baru
-        D. Olahraga atau aktivitas fisik`;
-      
-    } else if (userAge <= 18) {
-      ageGroup = "SMA";
-      ageContext = "User adalah siswa SMA (16-18 tahun)";
-      languageLevel = `BAHASA: SANTAI TAPI MATURE
-        - Boleh pakai istilah umum tapi tetap jelas
-        - Lebih formal dari SMP tapi tetap casual
-        - Pertanyaan MAX 20 kata, opsi MAX 12 kata`;
-      
-      exampleQuestions = `
-        CONTOH BAGUS (SMA):
-        "Environment kerja yang bikin kamu paling produktif:"
-        A. Office dengan struktur jelas
-        B. Outdoor atau field work
-        C. Remote/WFH yang fleksibel
-        D. Co-working space yang vibrant`;
-      
-    } else {
-      ageGroup = "MAHASISWA";
-      ageContext = "User adalah mahasiswa/profesional (19+ tahun)";
-      languageLevel = `BAHASA: PROFESIONAL FRIENDLY
-      - Boleh pakai terminologi karir
-      - Semi-formal tapi approachable
-      - Pertanyaan bisa lebih kompleks`;
-      
-      exampleQuestions = `
-        CONTOH BAGUS (MAHASISWA):
-        "Collaboration style yang cocok dengan kamu:"
-        A. Agile team dengan daily standups
-        B. Independent dengan weekly sync
-        C. Cross-functional team projects
-        D. Solo contributor dengan clear goals`;
-    }
+    const ageGroup = "UMUM";
+    const ageContext = "User umum Indonesia. Jangan meminta, menebak, atau memakai umur.";
+    const languageLevel = `BAHASA: SANTAI, NETRAL, DAN INKLUSIF
+      - Pakai bahasa Indonesia yang jelas untuk pelajar, mahasiswa, dan early-career user
+      - Jangan menanyakan umur atau data pribadi sensitif
+      - Pertanyaan MAX 20 kata, opsi MAX 12 kata`;
+    const exampleQuestions = `
+      CONTOH BAGUS:
+      "Lingkungan belajar atau kerja yang paling bikin kamu fokus:"
+      A. Tempat tenang dan terstruktur
+      B. Tim aktif yang sering diskusi
+      C. Lapangan atau aktivitas praktik
+      D. Ruang kreatif yang fleksibel`;
     
     const systemInstruction = `Kamu adalah H-Mate AI (dibuat oleh Hammad), expert career advisor.
 

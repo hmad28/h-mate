@@ -59,7 +59,7 @@ export async function POST(request) {
   } catch (error) {
     console.error("❌ Save roadmap error:", error);
     return NextResponse.json(
-      { error: "Gagal menyimpan roadmap", details: error.message },
+      { error: "Gagal menyimpan roadmap" },
       { status: 500 }
     );
   }

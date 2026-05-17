@@ -5,10 +5,9 @@ import { motion } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
-  BookOpen,
+  Brain,
   CheckCircle2,
   Coins,
-  Compass,
   Crown,
   Flame,
   Gem,
@@ -19,6 +18,8 @@ import {
   ShieldCheck,
   Target,
   Trophy,
+  Users,
+  Zap,
 } from "lucide-react";
 import Footer from "@/components/Footer";
 import TestimonialsSection from "@/components/TestimonialsSection";
@@ -26,40 +27,54 @@ import { useAuth } from "@/hooks/useAuth";
 
 const productPillars = [
   {
-    icon: Target,
-    title: "Career clarity",
-    copy: "Tes minat dan profil AI membantu user menemukan arah karier yang lebih tajam.",
+    icon: Brain,
+    title: "AI reads your signal",
+    copy: "Tes minat, profil, hasil konsultasi, dan roadmap digabung untuk membaca arah karier user.",
   },
   {
     icon: Route,
-    title: "Roadmap execution",
-    copy: "Roadmap dibuat sebagai artefak kerja: fase, skill, milestones, dan next action.",
+    title: "Roadmap turns into quests",
+    copy: "Rencana belajar tidak berhenti sebagai list. Ia berubah menjadi path, milestone, dan aksi harian.",
   },
   {
-    icon: MessageSquare,
-    title: "Guided coaching",
-    copy: "Konsultasi AI menjaga user tetap bisa bertanya saat keputusan karier terasa kabur.",
+    icon: Trophy,
+    title: "Progress feels visible",
+    copy: "XP, coins, level, rank, dan leaderboard membuat progress belajar terasa nyata.",
   },
 ];
 
-const gamifiedModules = [
+const careerSteps = [
+  { title: "Career Fit", meta: "Done", state: "done", icon: CheckCircle2 },
+  { title: "Core Skill", meta: "Done", state: "done", icon: Flame },
+  { title: "Portfolio", meta: "Now", state: "active", icon: Target },
+  { title: "Interview Lab", meta: "Locked", state: "locked", icon: LockKeyhole },
+  { title: "Career League", meta: "Locked", state: "locked", icon: Crown },
+];
+
+const featureRows = [
   {
-    icon: Trophy,
-    title: "XP & Level",
-    milestone: "P1-M3",
-    description: "Progress karier jadi level, streak, dan badge yang kebaca.",
+    icon: Target,
+    title: "Tes minat berbasis AI",
+    copy: "Pertanyaan dibuat adaptif dari konteks minat dan jawaban user.",
+    status: "Ready",
   },
   {
-    icon: BookOpen,
-    title: "Learning Path",
-    milestone: "P1-M4",
-    description: "Roadmap berubah jadi jalur belajar personal yang bertahap.",
+    icon: Route,
+    title: "Roadmap karier",
+    copy: "Fase, skill, resource, certification, dan milestone bisa disimpan.",
+    status: "Ready",
   },
   {
-    icon: Flame,
-    title: "Daily Quest",
-    milestone: "P2-M5",
-    description: "Quest harian kecil untuk menjaga momentum tetap jalan.",
+    icon: MessageSquare,
+    title: "Konsultasi AI",
+    copy: "User bisa tanya keputusan karier, jurusan, skill, atau roadmap.",
+    status: "Ready",
+  },
+  {
+    icon: Zap,
+    title: "Gamification MVP",
+    copy: "XP, level, coins, daily quest, course path, dan leaderboard aktif setelah daftar.",
+    status: "MVP",
   },
 ];
 
@@ -69,7 +84,7 @@ const leaderboardRows = [
     name: "Alya",
     focus: "Product Design",
     level: 14,
-    xp: "8,420 XP",
+    xp: "8,420",
     badge: "Diamond",
     badgeClass: "hm-rank-diamond",
   },
@@ -78,34 +93,34 @@ const leaderboardRows = [
     name: "Raka",
     focus: "Data Analyst",
     level: 12,
-    xp: "7,180 XP",
+    xp: "7,180",
     badge: "Platinum",
     badgeClass: "hm-rank-platinum",
   },
   {
     rank: 3,
     name: "Naya",
-    focus: "Network Engineering",
+    focus: "Network Engineer",
     level: 10,
-    xp: "6,440 XP",
+    xp: "6,440",
     badge: "Gold",
     badgeClass: "hm-rank-gold",
   },
   {
     rank: 4,
-    name: "Dimas",
-    focus: "Cybersecurity",
+    name: "Mira",
+    focus: "Creative Strategy",
     level: 8,
-    xp: "4,980 XP",
+    xp: "4,980",
     badge: "Silver",
     badgeClass: "hm-rank-silver",
   },
   {
     rank: 5,
-    name: "Mira",
-    focus: "UI Research",
+    name: "Dimas",
+    focus: "Healthcare Ops",
     level: 7,
-    xp: "3,860 XP",
+    xp: "3,860",
     badge: "Bronze",
     badgeClass: "hm-rank-bronze",
   },
@@ -116,236 +131,181 @@ export default function HomePage() {
 
   return (
     <main className="hm-page">
-      <section className="hm-container grid min-h-[calc(100vh-72px)] items-center gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr]">
+      <section className="hm-hero hm-container">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55 }}
-          className="max-w-3xl"
+          className="hm-hero-copy"
         >
-          <p className="hm-kicker mb-5">H-Mate Career OS</p>
-          <h1 className="hm-display text-5xl leading-[0.95] md:text-7xl">
-            Bangun arah karier yang bisa dijalankan, bukan cuma dipikirkan.
+          <p className="hm-kicker">H-Mate Career Growth OS</p>
+          <h1 className="hm-display mt-5 text-5xl leading-[0.94] md:text-7xl xl:text-8xl">
+            Karier jadi quest harian.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--hm-muted)]">
-            H-Mate menggabungkan tes minat, roadmap karier, konsultasi AI, dan
-            onboarding minat karier menjadi satu sistem pertumbuhan yang fokus
-            dan personal.
+            H-Mate membantu user menemukan arah karier, membuat roadmap, lalu
+            menjaga progress lewat XP, daily quest, rank, dan konsultasi AI.
           </p>
 
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href={isLoggedIn ? "/dashboard" : "/register"}>
               <span className="hm-button px-5">
-                Mulai arah karier
+                {isLoggedIn ? "Buka dashboard" : "Mulai gratis"}
                 <ArrowRight className="h-4 w-4" />
               </span>
             </Link>
-            <Link href="/roadmap">
+            <Link href="/tes-minat">
               <span className="hm-button-secondary px-5">
-                Lihat roadmap
-                <Route className="h-4 w-4" />
+                Coba tes minat
+                <Target className="h-4 w-4" />
               </span>
             </Link>
+          </div>
+
+          <div className="hm-hero-stats">
+            <HeroStat value="AI" label="Career coach" />
+            <HeroStat value="XP" label="Progress loop" />
+            <HeroStat value="Rank" label="Career league" />
           </div>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.1 }}
-          className="hm-panel relative overflow-hidden p-5 md:p-6"
+          initial={{ opacity: 0, y: 22, rotate: -1 }}
+          animate={{ opacity: 1, y: 0, rotate: -1 }}
+          transition={{ duration: 0.65, delay: 0.08 }}
+          className="hm-hero-visual"
         >
-          <div className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,var(--hm-accent-bright),var(--hm-accent-2),var(--hm-accent))]" />
-          <div className="flex items-start justify-between gap-4 border-b border-[var(--hm-border)] pb-5">
-            <div>
-              <p className="hm-kicker">Gamified growth loop</p>
-              <h2 className="hm-display mt-3 text-3xl leading-tight">
-                Preview sistem belajar yang terasa hidup.
-              </h2>
-              <p className="mt-3 text-sm leading-6 text-[var(--hm-muted)]">
-                XP, daily quest, course path, dan quick consult sedang masuk
-                pipeline produk untuk akun yang sudah daftar.
-              </p>
-            </div>
-            <div className="hidden rounded-[var(--hm-radius-md)] border border-[var(--hm-border-strong)] bg-[rgba(217,255,63,0.18)] px-3 py-2 text-right sm:block">
-              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[var(--hm-accent)]">
-                Level
-              </p>
-              <p className="hm-display text-2xl text-[var(--hm-text)]">01</p>
-            </div>
-          </div>
-
-          <div className="mt-5 rounded-[var(--hm-radius-lg)] border border-[var(--hm-border)] bg-[var(--hm-surface-strong)] p-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--hm-muted)]">
-                  XP Preview
-                </p>
-                <p className="hm-display mt-1 text-3xl">Level 7</p>
-              </div>
-              <span className="inline-flex items-center gap-2 rounded-[var(--hm-radius-sm)] border border-[var(--hm-border)] bg-[var(--hm-surface-muted)] px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--hm-muted)]">
-                <LockKeyhole className="h-3.5 w-3.5" />
-                Coming soon
-              </span>
-            </div>
-            <div className="mt-4 flex items-center justify-between text-xs font-bold uppercase tracking-[0.12em] text-[var(--hm-muted)]">
-              <span>1,520 XP</span>
-              <span>Level 8</span>
-            </div>
-            <div className="hm-progress mt-4 h-2">
-              <span style={{ width: "76%" }} />
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <MiniQuestPreview />
-            <MiniCoursePreview />
-          </div>
-
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            {[
-              ["3", "planned modules"],
-              ["P1", "XP + path"],
-              ["P2", "daily quest"],
-            ].map(([value, label]) => (
-              <div
-                key={label}
-                className="rounded-[var(--hm-radius-md)] border border-[var(--hm-border)] bg-[var(--hm-surface-muted)] p-3"
-              >
-                <p className="hm-display text-2xl text-[var(--hm-accent)]">
-                  {value}
-                </p>
-                <p className="mt-1 text-[11px] leading-4 text-[var(--hm-muted)]">
-                  {label}
-                </p>
-              </div>
-            ))}
-          </div>
+          <ProductGameplayMock />
         </motion.div>
       </section>
 
-      <section className="hm-container pb-16">
-        <div className="mx-auto mb-9 max-w-3xl text-center">
-            <p className="hm-kicker">Coming Soon</p>
-            <h2 className="hm-display mt-3 text-4xl md:text-5xl">
-              Belajar karier terasa seperti main game.
-            </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-[var(--hm-muted)]">
-            XP, quest harian, rank kompetitif, dan course berbasis jalur karier
-            kamu - semua dalam satu tempat.
+      <section className="hm-container hm-section-tight">
+        <div className="hm-section-heading">
+          <p className="hm-kicker">Product direction</p>
+          <h2 className="hm-display mt-3 text-4xl md:text-6xl">
+            Bukan chatbot karier biasa.
+          </h2>
+          <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--hm-muted)]">
+            H-Mate dibuat seperti product system: mulai dari discovery, masuk
+            ke roadmap, lalu user dipandu untuk jalan setiap hari.
           </p>
         </div>
 
-        <GameQuestPreview />
-      </section>
-
-      <section className="hm-container pb-16">
-        <div className="grid gap-5 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
-          <div>
-            <p className="hm-kicker">Competitive rank / coming soon</p>
-            <h2 className="hm-display mt-3 text-4xl md:text-5xl">
-              Leaderboard yang mengukur progres belajar nyata.
-            </h2>
-            <p className="mt-5 max-w-xl text-sm leading-6 text-[var(--hm-muted)]">
-              Rank naik dari quest selesai, course progress, dan milestone
-              roadmap. Bukan sekadar lama online, tapi bukti kamu benar-benar
-              membangun skill. Saat rilis, league ini aktif untuk akun
-              terdaftar agar progress tiap user bisa tersimpan dan dibandingkan.
-            </p>
-          </div>
-
-          <div className="hm-panel overflow-hidden p-5">
-            <div className="mb-5 flex items-center justify-between gap-4">
-              <div>
-                <p className="hm-kicker">Career League</p>
-                <h3 className="hm-display mt-2 text-3xl">Top growth this week</h3>
-              </div>
-              <span className="inline-flex items-center gap-2 rounded-[var(--hm-radius-sm)] border border-[var(--hm-border-strong)] bg-[var(--hm-surface-muted)] px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-[var(--hm-accent)]">
-                <Crown className="h-3.5 w-3.5" />
-                Coming Soon
-              </span>
-            </div>
-
-            <div className="mb-2 hidden grid-cols-[70px_1.25fr_80px_120px_150px] gap-3 px-3 text-[10px] font-black uppercase tracking-[0.14em] text-[var(--hm-faint)] sm:grid">
-              <span>Rank</span>
-              <span>Name</span>
-              <span>Level</span>
-              <span>XP this week</span>
-              <span>Badge</span>
-            </div>
-
-            <div className="space-y-3">
-              {leaderboardRows.map((row) => (
-                <LeaderboardRow key={row.rank} row={row} />
-              ))}
-              <YourPositionRow />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="hm-container hm-section">
-        <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <p className="hm-kicker">Product pillars</p>
-            <h2 className="hm-display mt-3 text-4xl md:text-5xl">
-              Serious career growth, with a loop users want to return to.
-            </h2>
-          </div>
-          <p className="max-w-md text-sm leading-6 text-[var(--hm-muted)]">
-            The product stays focused on career outcomes while preparing the
-            foundation for gamified learning modules.
-          </p>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="hm-pillar-grid">
           {productPillars.map((pillar) => {
             const Icon = pillar.icon;
 
             return (
-              <motion.div
+              <motion.article
                 key={pillar.title}
-                whileHover={{ y: -4 }}
-                className="hm-panel p-6"
+                whileHover={{ y: -5 }}
+                className="hm-feature-card"
               >
-                <Icon className="h-6 w-6 text-[var(--hm-accent)]" />
-                <h3 className="hm-display mt-8 text-2xl">{pillar.title}</h3>
+                <div className="hm-icon-tile">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="hm-display mt-7 text-2xl">{pillar.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-[var(--hm-muted)]">
                   {pillar.copy}
                 </p>
-              </motion.div>
+              </motion.article>
             );
           })}
         </div>
       </section>
 
-      <section className="hm-container pb-16">
-        <div className="hm-panel grid gap-8 p-6 md:grid-cols-[0.8fr_1.2fr] md:p-8">
-          <div>
-            <p className="hm-kicker">Trust layer</p>
-            <h2 className="hm-display mt-3 text-3xl">
-              Built for decisions that affect real futures.
+      <section className="hm-container hm-section-tight">
+        <div className="hm-system-panel">
+          <div className="hm-system-copy">
+            <p className="hm-kicker">Core system</p>
+            <h2 className="hm-display mt-3 text-4xl md:text-5xl">
+              Semua fitur penting tersambung ke satu loop.
             </h2>
+            <p className="mt-4 text-sm leading-6 text-[var(--hm-muted)]">
+              Gamification aktif untuk akun yang sudah daftar. Landing hanya
+              memberi preview, dashboard menyimpan XP, quest, course path, dan
+              leaderboard asli.
+            </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[
-              ["Private session auth", ShieldCheck],
-              ["Career-first roadmap", Compass],
-              ["Progress visibility", BarChart3],
-            ].map(([label, Icon]) => (
-              <div key={label} className="hm-card flex items-center gap-3 p-4">
-                <Icon className="h-5 w-5 text-[var(--hm-accent-2)]" />
-                <span className="text-sm font-semibold">{label}</span>
-              </div>
-            ))}
+
+          <div className="hm-feature-list">
+            {featureRows.map((feature) => {
+              const Icon = feature.icon;
+
+              return (
+                <div key={feature.title} className="hm-feature-row">
+                  <div className="hm-feature-row-icon">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-black text-[var(--hm-text)]">
+                        {feature.title}
+                      </h3>
+                      <span className="hm-status-pill">{feature.status}</span>
+                    </div>
+                    <p className="mt-1 text-sm leading-6 text-[var(--hm-muted)]">
+                      {feature.copy}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className="hm-container pb-20">
+      <section className="hm-container hm-section-tight">
+        <div className="grid gap-6 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
+          <div>
+            <p className="hm-kicker">Competitive rank</p>
+            <h2 className="hm-display mt-3 text-4xl md:text-5xl">
+              Rank naik dari progress belajar nyata.
+            </h2>
+            <p className="mt-5 max-w-xl text-sm leading-6 text-[var(--hm-muted)]">
+              Leaderboard memakai XP dari onboarding, tes, konsultasi, roadmap,
+              dan quest. Jadi kompetisinya bukan siapa yang online paling lama,
+              tapi siapa yang konsisten bergerak.
+            </p>
+          </div>
+
+          <LeaderboardPanel />
+        </div>
+      </section>
+
+      <section className="hm-container pb-16">
+        <div className="hm-cta-panel">
+          <div>
+            <p className="hm-kicker">Ready for demo</p>
+            <h2 className="hm-display mt-3 text-4xl md:text-5xl">
+              Mulai dari tes. Lanjutkan sebagai game plan.
+            </h2>
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--hm-muted)]">
+              Cocok untuk demo hackathon: user daftar, tes minat, buka
+              dashboard, complete quest, generate roadmap, lalu konsultasi AI.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+            <Link href={isLoggedIn ? "/dashboard" : "/register"}>
+              <span className="hm-button w-full px-5">
+                {isLoggedIn ? "Masuk dashboard" : "Daftar sekarang"}
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
+            <Link href="/roadmap">
+              <span className="hm-button-secondary w-full px-5">
+                Generate roadmap
+                <Route className="h-4 w-4" />
+              </span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="hm-container pb-8">
         <div className="mb-8 flex items-center gap-3 text-sm font-semibold text-[var(--hm-muted)]">
-          <CheckCircle2 className="h-4 w-4 text-[var(--hm-accent)]" />
-          Social proof from H-Mate users
+          <ShieldCheck className="h-4 w-4 text-[var(--hm-accent)]" />
+          Dibangun untuk keputusan karier yang nyata
         </div>
       </section>
       <TestimonialsSection />
@@ -354,30 +314,27 @@ export default function HomePage() {
   );
 }
 
-function GameQuestPreview() {
-  const mapNodes = [
-    { label: "Career Fit", state: "done", icon: CheckCircle2 },
-    { label: "Skill Sprint", state: "done", icon: Flame },
-    { label: "Portfolio", state: "active", icon: Target },
-    { label: "Interview Lab", state: "locked", icon: LockKeyhole },
-    { label: "Career League", state: "locked", icon: Crown },
-  ];
-
+function HeroStat({ value, label }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.5 }}
-      className="hm-game-stage"
-    >
+    <div className="hm-hero-stat">
+      <p className="hm-display text-2xl text-[var(--hm-accent)]">{value}</p>
+      <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--hm-faint)]">
+        {label}
+      </p>
+    </div>
+  );
+}
+
+function ProductGameplayMock() {
+  return (
+    <div className="hm-product-stage">
       <div className="hm-float-card hm-float-rank">
         <span className="hm-rank-emblem hm-rank-diamond">
           <Gem className="h-4 w-4" />
         </span>
         <div>
           <p>Diamond Rank</p>
-          <span>Top 4% this week</span>
+          <span>Career league preview</span>
         </div>
       </div>
 
@@ -386,20 +343,12 @@ function GameQuestPreview() {
         <span>+50 XP</span>
       </div>
 
-      <div className="hm-float-card hm-float-quest">
-        <CheckCircle2 className="h-5 w-5" />
-        <div>
-          <p>Quest Complete!</p>
-          <span>+20 coins</span>
-        </div>
-      </div>
-
       <div className="hm-float-card hm-float-ai">
         <div className="hm-ai-dot">AI</div>
-        <p>Based on your UI Design path, your next move is a portfolio case study.</p>
+        <p>Based on your Design path, next move: portfolio case study.</p>
       </div>
 
-      <div className="hm-browser-mock">
+      <div className="hm-product-window">
         <div className="hm-browser-chrome">
           <div className="flex items-center gap-1.5">
             <span className="hm-browser-dot" />
@@ -408,11 +357,11 @@ function GameQuestPreview() {
           </div>
           <div className="hm-browser-url">h-mate.app/dashboard</div>
           <span className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--hm-faint)]">
-            Live preview
+            Live product
           </span>
         </div>
 
-        <div className="hm-app-screen">
+        <div className="hm-product-screen">
           <div className="hm-app-topbar">
             <div className="flex min-w-0 items-center gap-3">
               <div className="hm-player-token">HM</div>
@@ -421,7 +370,7 @@ function GameQuestPreview() {
                   Level 7 - Career Builder
                 </p>
                 <p className="text-xs font-semibold text-[var(--hm-muted)]">
-                  UI Design Path
+                  Personal career path
                 </p>
               </div>
             </div>
@@ -442,41 +391,18 @@ function GameQuestPreview() {
             </div>
           </div>
 
-          <div className="hm-app-body">
+          <div className="hm-product-body">
             <div className="hm-career-map">
               <div className="mb-5 flex items-center justify-between gap-4">
                 <div>
                   <p className="hm-kicker">Career Quest Map</p>
-                  <h3 className="hm-display mt-1 text-3xl">UI Design Path</h3>
+                  <h3 className="hm-display mt-1 text-3xl">
+                    Design Strategy Path
+                  </h3>
                 </div>
-                <span className="rounded-full border border-[var(--hm-border-strong)] bg-[var(--hm-surface-strong)] px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[var(--hm-accent)]">
-                  P1-M4
-                </span>
+                <span className="hm-status-pill">Active</span>
               </div>
-
-              <div className="hm-map-lane">
-                {mapNodes.map((node) => {
-                  const Icon = node.icon;
-
-                  return (
-                    <div key={node.label} className="hm-map-step">
-                      <div className={`hm-map-node hm-map-node-${node.state}`}>
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div className="hm-map-copy">
-                        <p>{node.label}</p>
-                        <span>
-                          {node.state === "done"
-                            ? "Unlocked"
-                            : node.state === "active"
-                              ? "Now playing"
-                              : "Locked"}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <QuestMap />
             </div>
 
             <aside className="hm-daily-panel">
@@ -507,57 +433,63 @@ function GameQuestPreview() {
                   20 coins
                 </span>
               </div>
-              <div className="mt-5 rounded-[var(--hm-radius-md)] border border-[var(--hm-border)] bg-[var(--hm-surface-muted)] p-3">
-                <div className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em] text-[var(--hm-accent-2)]">
-                  <MessageSquare className="h-4 w-4" />
-                  AI Hint
-                </div>
-                <p className="text-sm leading-6 text-[var(--hm-muted)]">
-                  Next strongest move: publish one portfolio case study.
-                </p>
-              </div>
             </aside>
           </div>
         </div>
       </div>
-    </motion.div>
-  );
-}
-
-function MiniQuestPreview() {
-  return (
-    <div className="rounded-[var(--hm-radius-md)] border border-[var(--hm-border)] bg-[var(--hm-surface-muted)] p-3">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--hm-accent)]">
-          Daily quest
-        </span>
-        <span className="text-[10px] font-bold text-[var(--hm-muted)]">+50 XP</span>
-      </div>
-      <p className="text-xs font-bold leading-5 text-[var(--hm-text)]">
-        Finish 2 lessons in your chosen career path
-      </p>
     </div>
   );
 }
 
-function MiniCoursePreview() {
+function QuestMap() {
   return (
-    <div className="rounded-[var(--hm-radius-md)] border border-[var(--hm-border)] bg-[var(--hm-surface-muted)] p-3">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--hm-accent-2)]">
-          Course path
+    <div className="hm-map-lane">
+      {careerSteps.map((step) => {
+        const Icon = step.icon;
+
+        return (
+          <div key={step.title} className="hm-map-step">
+            <div className={`hm-map-node hm-map-node-${step.state}`}>
+              <Icon className="h-5 w-5" />
+            </div>
+            <div className="hm-map-copy">
+              <p>{step.title}</p>
+              <span>{step.meta}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function LeaderboardPanel() {
+  return (
+    <div className="hm-leaderboard-panel">
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <div>
+          <p className="hm-kicker">Career League</p>
+          <h3 className="hm-display mt-2 text-3xl">Top growth this week</h3>
+        </div>
+        <span className="hm-status-pill">
+          <Users className="h-3.5 w-3.5" />
+          Demo league
         </span>
-        <BookOpen className="h-4 w-4 text-[var(--hm-accent-2)]" />
       </div>
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-xs font-bold text-[var(--hm-text)]">
-          <span>Role Skill Sprint</span>
-          <CheckCircle2 className="h-3.5 w-3.5 text-[var(--hm-success)]" />
-        </div>
-        <div className="flex items-center justify-between text-xs font-bold text-[var(--hm-muted)]">
-          <span>Specialist Lab</span>
-          <LockKeyhole className="h-3.5 w-3.5 text-[var(--hm-faint)]" />
-        </div>
+
+      <div className="mb-2 hidden grid-cols-[70px_1.25fr_80px_120px_150px] gap-3 px-3 text-[10px] font-black uppercase tracking-[0.14em] text-[var(--hm-faint)] sm:grid">
+        <span>Rank</span>
+        <span>Name</span>
+        <span>Level</span>
+        <span>XP week</span>
+        <span>Badge</span>
+      </div>
+
+      <div className="space-y-3">
+        {leaderboardRows.map((row) => (
+          <LeaderboardRow key={row.rank} row={row} />
+        ))}
+        <YourPositionRow />
       </div>
     </div>
   );
@@ -577,7 +509,9 @@ function LeaderboardRow({ row }) {
   return (
     <div
       className={`hm-leader-row grid gap-3 rounded-[var(--hm-radius-md)] border p-3 sm:grid-cols-[70px_1.25fr_80px_120px_150px] sm:items-center ${
-        isTopRank ? "hm-leader-row-top py-4" : "border-[var(--hm-border)] bg-[var(--hm-surface-muted)]"
+        isTopRank
+          ? "hm-leader-row-top py-4"
+          : "border-[var(--hm-border)] bg-[var(--hm-surface-muted)]"
       }`}
     >
       <div className="flex items-center gap-2">
@@ -603,9 +537,11 @@ function LeaderboardRow({ row }) {
       </div>
       <div>
         <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--hm-faint)] sm:hidden">
-          XP this week
+          XP week
         </p>
-        <p className="text-sm font-black text-[var(--hm-accent)]">{row.xp}</p>
+        <p className="text-sm font-black text-[var(--hm-accent)]">
+          {row.xp} XP
+        </p>
       </div>
       <div className="flex items-center gap-2">
         <span className={`hm-rank-emblem ${row.badgeClass}`}>{rankIcon}</span>
@@ -617,7 +553,7 @@ function LeaderboardRow({ row }) {
 
 function YourPositionRow() {
   return (
-    <div className="grid gap-3 rounded-[var(--hm-radius-md)] border border-dashed border-[var(--hm-border-strong)] bg-[var(--hm-surface-muted)] p-3 opacity-85 sm:grid-cols-[70px_1.25fr_80px_120px_150px] sm:items-center">
+    <div className="grid gap-3 rounded-[var(--hm-radius-md)] border border-dashed border-[var(--hm-border-strong)] bg-[var(--hm-surface-muted)] p-3 opacity-90 sm:grid-cols-[70px_1.25fr_80px_120px_150px] sm:items-center">
       <div className="text-sm font-black text-[var(--hm-faint)]">#128</div>
       <div>
         <p className="font-black text-[var(--hm-text)]">Your position</p>
@@ -628,7 +564,7 @@ function YourPositionRow() {
       <p className="hm-display text-xl text-[var(--hm-faint)]">2</p>
       <p className="text-sm font-black text-[var(--hm-muted)]">240 XP</p>
       <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.1em] text-[var(--hm-faint)]">
-        <Target className="h-4 w-4" />
+        <BarChart3 className="h-4 w-4" />
         Placement
       </div>
     </div>

@@ -32,7 +32,7 @@ export async function POST(request) {
 
 ${fullContext}
 
-User info: ${user.username}, umur ${user.age} tahun.
+User info: ${user.username}.
 
 Extract:
 1. **interests**: Array of interests yang disebutkan (misal: ['coding', 'design', 'gaming'])

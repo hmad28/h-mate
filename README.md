@@ -2,6 +2,8 @@
 
 H-Mate adalah platform AI bimbingan karier yang membantu user memahami minat, memilih arah karier, membuat roadmap, berkonsultasi dengan AI, dan memantau progress belajar. Project ini terdiri dari frontend Next.js sebagai aplikasi utama dan backend Express sebagai layanan AI berbasis Gemini.
 
+Dokumen scope produk, struktur fitur, pages, API, database, gamification, dan rencana production 24 jam ada di [PROJECT_SCOPE.md](./PROJECT_SCOPE.md).
+
 ## Ringkasan Project
 
 H-Mate dirancang sebagai career operating system untuk pelajar, mahasiswa, dan early-career user. Alur utamanya adalah:
@@ -29,7 +31,7 @@ Landing page terbaru juga sudah menampilkan arah gamification product: XP, level
 ### Fitur yang sudah tersedia
 
 - Landing page premium dengan light/dark theme toggle.
-- Register, login, logout, dan session auth menggunakan `iron-session`.
+- Register dengan email + username + password, verifikasi email via Resend, login, logout, Google OAuth, dan session auth menggunakan `iron-session`.
 - Onboarding minat karier setelah registrasi/login.
 - Tes minat bakat berbasis AI.
 - Penyimpanan hasil tes ke PostgreSQL.
@@ -106,6 +108,7 @@ H-Mate/
 | `/` | Landing page H-Mate |
 | `/login` | Login user |
 | `/register` | Registrasi user |
+| `/verify-email` | Status dan kirim ulang verifikasi email |
 | `/onboarding` | Pengisian minat karier awal |
 | `/dashboard` | Ringkasan profil, rekomendasi, AI summary, dan roadmap |
 | `/tes-minat` | Tes minat bakat |
@@ -117,8 +120,12 @@ H-Mate/
 
 | Endpoint | Fungsi |
 | --- | --- |
-| `/api/auth/register` | Registrasi user |
-| `/api/auth/login` | Login user |
+| `/api/auth/register` | Registrasi user dengan email, username, dan password |
+| `/api/auth/verify-email` | Verifikasi email dari link inbox |
+| `/api/auth/resend-verification` | Kirim ulang link verifikasi email |
+| `/api/auth/login` | Login user dengan email/username dan password |
+| `/api/auth/google/start` | Mulai Google OAuth login |
+| `/api/auth/google/callback` | Callback Google OAuth |
 | `/api/auth/logout` | Logout user |
 | `/api/auth/me` | Ambil session user aktif |
 | `/api/onboarding` | Simpan dan ambil status onboarding |
@@ -126,6 +133,8 @@ H-Mate/
 | `/api/profile/ai-summary` | Generate ringkasan AI profil user |
 | `/api/conversations/save` | Simpan percakapan konsultasi |
 | `/api/conversations/load` | Ambil riwayat percakapan |
+| `/api/gamification/summary` | Ambil XP, coins, level, rank, daily quest, course path, dan leaderboard |
+| `/api/gamification/quest/progress` | Tambah progress daily quest dan klaim reward jika selesai |
 | `/api/test-results/save` | Simpan hasil tes minat |
 | `/api/roadmaps/generate` | Generate roadmap karier |
 | `/api/roadmaps/save` | Simpan roadmap |
@@ -159,6 +168,8 @@ Dipakai oleh `docker-compose.yml`.
 NEXT_PUBLIC_API_URL=http://localhost:3000
 FRONTEND_HOST_PORT=80
 BACKEND_HOST_PORT=3000
+NINE_ROUTER_BASE_URL=https://your-9router-host/v1
+NINE_ROUTER_MODEL=your-model-name
 ```
 
 ### Frontend `.env`
@@ -168,7 +179,22 @@ DATABASE_URL=postgresql://...
 SESSION_SECRET=your-session-secret-minimum-32-chars
 NEXT_PUBLIC_API_URL=http://localhost:3000
 ANTHROPIC_API_KEY=your-anthropic-api-key
+NINE_ROUTER_API_KEY=your-9router-api-key
+NINE_ROUTER_BASE_URL=https://your-9router-host/v1
+NINE_ROUTER_MODEL=your-model-name
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+GOOGLE_REDIRECT_URI=http://localhost:3001/api/auth/google/callback
+NEXT_PUBLIC_APP_URL=http://localhost:3001
+RESEND_API_KEY=your-resend-api-key
+EMAIL_FROM=H-Mate <noreply@yourdomain.com>
 ```
+
+Catatan auth:
+
+- Email/password memakai verifikasi email via Resend sebelum user bisa login.
+- Google OAuth dianggap verified jika Google mengirim `email_verified=true`.
+- Untuk production, `EMAIL_FROM` wajib memakai domain yang sudah diverifikasi di Resend.
 
 ### Backend `.env`
 
@@ -176,7 +202,16 @@ ANTHROPIC_API_KEY=your-anthropic-api-key
 PORT=3000
 FRONTEND_URL=http://localhost:3001
 GEMINI_API_KEY=your-gemini-api-key
+NINE_ROUTER_API_KEY=your-9router-api-key
+NINE_ROUTER_BASE_URL=https://your-9router-host/v1
+NINE_ROUTER_MODEL=your-model-name
 ```
+
+Catatan AI provider:
+
+- Jika `NINE_ROUTER_API_KEY` dan `NINE_ROUTER_BASE_URL` tersedia, backend memakai 9router/OpenAI-compatible chat completions.
+- Jika 9router belum tersedia, backend fallback ke `GEMINI_API_KEY`.
+- Frontend roadmap generator juga mendukung 9router dan fallback ke Anthropic.
 
 ## Cara Menjalankan Lokal
 
@@ -258,15 +293,17 @@ Service:
 
 | Modul | Status | Keterangan |
 | --- | --- | --- |
-| Auth dan session | Selesai | Register, login, logout, dan current user |
+| Auth dan session | Selesai | Email/password auth, Google OAuth, logout, dan current user |
 | Onboarding gate | Selesai | User diarahkan ke onboarding sebelum dashboard |
 | Tes minat bakat | Selesai | Generate pertanyaan, analisis, dan simpan hasil |
 | Dashboard | Selesai | Menampilkan profil, rekomendasi, summary, roadmap, dan aktivitas |
 | Roadmap generator | Selesai | Generate, simpan, detail, dan progress tracking |
 | Konsultasi AI | Selesai | Chat konsultasi karier berbasis backend AI |
 | Rating AI summary | Selesai | Rating disimpan berbasis user session |
-| Gamification core | Preview UI | XP, level, coins, quest, rank, dan leaderboard masih visual-only |
-| Course path | Preview UI | Career quest map dan course shell belum memiliki backend final |
+| Gamification core | Selesai MVP | XP, level, coins, rank, dan reward tersimpan di database |
+| Daily quest | Selesai MVP | Quest harian bisa diprogress dan memberi XP/coins |
+| Course path | Selesai MVP | Career path tersimpan per user dari minat karier |
+| Leaderboard | Selesai MVP | Ranking mingguan MVP dari total XP user |
 
 ## Perbaikan Terbaru dari Review
 
@@ -279,6 +316,8 @@ Service:
 | Migration age | Kolom `age` ditambahkan dengan default sebelum dibuat `NOT NULL` |
 | Docker lockfile | Frontend lockfile tidak lagi diabaikan agar Docker build konsisten |
 | Landing UI | Default theme light dengan toggle dark, header lebih profesional, dan upcoming features dibuat sebagai app gameplay preview |
+| Gamification MVP | Menambahkan `gamification_profiles`, `daily_quests`, `course_progress`, API gamification, dan dashboard real-time |
+| AI Provider | Backend dan roadmap generator siap memakai 9router/OpenAI-compatible API lewat env VPS |
 
 ## Validasi Terakhir
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { testResults, userProfiles } from "@/lib/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { awardGamificationEvent } from "@/lib/gamification";
 import { eq } from "drizzle-orm";
 
 export async function POST(request) {
@@ -97,6 +98,10 @@ export async function POST(request) {
 
     console.log("✅ All done, returning success");
 
+    await awardGamificationEvent(user.id, "test_completed").catch((error) => {
+      console.warn("Gamification reward failed:", error);
+    });
+
     return NextResponse.json({
       success: true,
       data: newTestResult,
@@ -105,7 +110,7 @@ export async function POST(request) {
     console.error("❌ Save test result error:", error);
     console.error("Error stack:", error.stack);
     return NextResponse.json(
-      { error: "Gagal menyimpan hasil tes", details: error.message },
+      { error: "Gagal menyimpan hasil tes" },
       { status: 500 }
     );
   }

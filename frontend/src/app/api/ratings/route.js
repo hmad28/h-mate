@@ -101,7 +101,7 @@ export async function POST(req) {
   } catch (error) {
     console.error("❌ Error saving rating:", error);
     return NextResponse.json(
-      { error: "Gagal menyimpan rating", details: error.message },
+      { error: "Gagal menyimpan rating" },
       { status: 500 }
     );
   }
@@ -195,7 +195,7 @@ export async function GET(req) {
   } catch (error) {
     console.error("❌ Error in GET:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil data", details: error.message },
+      { error: "Gagal mengambil data" },
       { status: 500 }
     );
   }

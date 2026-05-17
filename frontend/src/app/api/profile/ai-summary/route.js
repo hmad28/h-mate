@@ -18,7 +18,7 @@ export async function POST() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    console.log("🧠 Generating AI Summary for:", user.username, "age: ", user.age);
+    console.log("Generating AI Summary for:", user.username);
 
     // Fetch ALL user data comprehensively
     const [latestTests, userRoadmaps, recentConversations, profile] =
@@ -55,7 +55,6 @@ export async function POST() {
     const dataString = `
 === INFORMASI USER ===
 - Username: ${user.username}
-- Umur: ${user.age} tahun
 - Member sejak: ${new Date(user.createdAt).toLocaleDateString("id-ID", {
       day: "numeric",
       month: "long",
@@ -318,7 +317,7 @@ PENTING:
   } catch (error) {
     console.error("❌ AI Summary Generation Error:", error);
     return NextResponse.json(
-      { error: "Failed to generate AI summary", details: error.message },
+      { error: "Failed to generate AI summary" },
       { status: 500 }
     );
   }
